@@ -382,7 +382,7 @@ function servicesCard(r) {
   if (id("teamviewer_id")) remote.push(open("TeamViewer", "https://start.teamviewer.com/" + encodeURIComponent(id("teamviewer_id")), id("teamviewer_id")));
   if (id("anydesk_id")) remote.push(open("AnyDesk", "anydesk:" + encodeURIComponent(id("anydesk_id")), id("anydesk_id")));
   if (id("anyviewer_id")) remote.push(open("AnyViewer", "", id("anyviewer_id")));
-  const links = (r.links || []).map(l => `<tr><td class="strong">${esc(l.service)}<div class="small muted">${ago(l.seen)}</div></td><td>${l.detail ? `<span class="badge ${STATE_TONE[l.state] || ""}">${esc(l.detail)}</span>` : ""}</td><td class="num">${/^https?:\/\//i.test(l.url) ? `<a class="btn sm ${l.kind === "rhinoconnect" ? "primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.kind === "rhinoconnect" ? "Connect" : "Open"}</a>` : ""}</td></tr>`);
+  const links = (r.links || []).map(l => `<tr><td class="strong">${esc(l.service)} <span class="small muted" style="font-weight:400">${ago(l.seen)}</span><div style="margin-top:3px">${l.detail ? `<span class="badge ${STATE_TONE[l.state] || ""}" style="white-space:normal;text-align:left;height:auto">${esc(l.detail)}</span>` : ""}</div></td><td class="num">${/^https?:\/\//i.test(l.url) ? `<a class="btn sm ${l.kind === "rhinoconnect" ? "primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.kind === "rhinoconnect" ? "Connect" : "Open"}</a>` : ""}</td></tr>`);
   return (remote.length ? card("Remote access", `<table>${remote.join("")}</table>`, { flush: true }) + '<div style="height:16px"></div>' : "") + (links.length ? card("Connected services", `<table>${links.join("")}</table>`, { flush: true }) + '<div style="height:16px"></div>' : "");
 }
 
