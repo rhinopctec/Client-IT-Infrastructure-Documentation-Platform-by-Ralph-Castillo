@@ -1,7 +1,7 @@
 services:
   clientdocs:
     build: .
-    image: rhinopctec/clientdocs:1.2.0
+    image: rhinopctec/clientdocs:1.3.0
     container_name: clientdocs
     restart: unless-stopped
     env_file: .env
