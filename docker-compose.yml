@@ -1,0 +1,36 @@
+services:
+  clientdocs:
+    build: .
+    image: rhinopctec/clientdocs:1.2.0
+    container_name: clientdocs
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${CLIENTDOCS_PORT:-8890}:8080"  # set CLIENTDOCS_PORT in .env if 8890 is taken; remove if only reached via Cloudflare tunnel
+    volumes:
+      - clientdocs_data:/data # database + vault key + backups
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  clientdocs_data:
+
+# --- Optional: PostgreSQL instead of SQLite (for many techs / heavy use) ---
+# 1. Uncomment the block below.
+# 2. In .env set: DATABASE_URL=postgresql+psycopg://clientdocs:CHANGE_ME@clientdocs-db:5432/clientdocs
+#
+#  clientdocs-db:
+#    image: postgres:16-alpine
+#    container_name: clientdocs-db
+#    restart: unless-stopped
+#    environment:
+#      POSTGRES_DB: clientdocs
+#      POSTGRES_USER: clientdocs
+#      POSTGRES_PASSWORD: CHANGE_ME
+#    volumes:
+#      - clientdocs_pg:/var/lib/postgresql/data
+#
+# and add `clientdocs_pg:` under volumes:
