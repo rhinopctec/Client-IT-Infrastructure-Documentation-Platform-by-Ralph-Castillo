@@ -7,7 +7,9 @@
 # Optional settings:
 #   CLIENTDOCS_DIR    install folder (default: ~/docker/clientdocs)
 #   CLIENTDOCS_PORT   port to browse to (default: 8890)
+#   CLIENTDOCS_LANGUAGE   en or es, for a new install (default: en)
 #   e.g.  curl -fsSL <url> | CLIENTDOCS_PORT=8891 bash
+#   Para instalar en español:  curl -fsSL <url> | CLIENTDOCS_LANGUAGE=es bash
 set -euo pipefail
 
 REPO_URL="https://github.com/rhinopctec/Client-IT-Infrastructure-Documentation-Platform-by-Ralph-Castillo.git"
@@ -20,7 +22,7 @@ die()  { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 env_value() { sed -n "s/^$1=//p" .env | tail -n 1 | tr -d '\r'; }
 
 main() {
-  local dir="${CLIENTDOCS_DIR:-$HOME/docker/clientdocs}" port="${CLIENTDOCS_PORT:-}"
+  local dir="${CLIENTDOCS_DIR:-$HOME/docker/clientdocs}" port="${CLIENTDOCS_PORT:-}" lang="${CLIENTDOCS_LANGUAGE:-}"
   local running="" owner="" host_ip="" healthy="" self=""
 
   # --- Checks -------------------------------------------------------------
@@ -32,6 +34,7 @@ main() {
   if [ -n "$port" ]; then
     [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$port" -le 65535 ] || die "CLIENTDOCS_PORT must be a number from 1 to 65535."
   fi
+  case "$lang" in ""|en|es) ;; *) die "CLIENTDOCS_LANGUAGE must be en or es." ;; esac
 
   # Run from inside a copy of the project: install that copy
   self="${BASH_SOURCE[0]:-}"
@@ -100,6 +103,13 @@ Put your original .env (with its vault key) back in that folder, then run this a
       sed -i "s/^CLIENTDOCS_PORT=.*/CLIENTDOCS_PORT=$port/" .env
     else
       printf '\nCLIENTDOCS_PORT=%s\n' "$port" >> .env
+    fi
+  fi
+  if [ -n "$lang" ]; then
+    if grep -q '^CLIENTDOCS_LANGUAGE=' .env; then
+      sed -i "s/^CLIENTDOCS_LANGUAGE=.*/CLIENTDOCS_LANGUAGE=$lang/" .env
+    else
+      printf '\nCLIENTDOCS_LANGUAGE=%s\n' "$lang" >> .env
     fi
   fi
   port="$(env_value CLIENTDOCS_PORT)"
